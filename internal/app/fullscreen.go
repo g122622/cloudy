@@ -42,6 +42,7 @@ func (a *app) hideMain() {
 // the first time Now Playing opens after the app starts.
 const fullHintFor = 5 * time.Second
 
+// npCloseButton is the chevron that closes Now Playing.
 func (a *app) npCloseButton(c *ui.Context, shown bool) {
 	reveal(ui.Box(c.Key("close-reveal")), shown).Children(func() {
 		if iconButton(c.Key("close"), iconDown, 22, white.Alpha(0.7), "关闭").Clicked() {
