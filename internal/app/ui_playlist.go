@@ -697,7 +697,7 @@ func (a *app) listTools(c *ui.Context, tracks, shown []music.Track) {
 		}
 		if sort.Clicked() {
 			choices := plSorts
-			if len(v.timeline.dates) == 0 {
+			if !a.settings.PlaylistTimeline || len(v.timeline.dates) == 0 {
 				choices = choices[:sortAdded]
 			}
 			acts := make([]menuAction, len(choices))

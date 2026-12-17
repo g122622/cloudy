@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -11,10 +12,11 @@ import (
 	"github.com/nya-owo/cloudy/internal/music"
 )
 
-// Clicking a date after filtering scrolls to the song that starts that month in the results.
+// Enabling the timeline in Settings saves the preference and makes the filtered results jump to a month.
 func TestPlaylistTimelineJump(t *testing.T) {
 	a := newTestApp()
-	a.settings = defaultSettings()
+	path := filepath.Join(t.TempDir(), "settings.json")
+	a.settings = loadSettingsFrom(path)
 	a.settings.Motion = "off"
 	a.route = route{page: pagePlaylist, ref: neteaseRef(42)}
 	pl := &music.Playlist{ID: "42", Name: "歌单"}
@@ -33,6 +35,21 @@ func TestPlaylistTimelineJump(t *testing.T) {
 	a.playlists[neteaseRef(42)] = pl
 	tt := ui.NewTester(a.view, 1200, 800)
 	tt.Frame()
+	const november = "跳到 2024 年 11 月加入的歌曲"
+	if _, ok := tt.Find(november); ok {
+		t.Fatal("a new profile shows the timeline before enabling it")
+	}
+	a.settingsView.tab = settingsAppearance
+	a.settingsView.query = "歌单时间轴"
+	settingsUI := ui.NewTester(a.settingsBody, 640, 720)
+	settingsUI.Frame()
+	if err := clickSwitch(settingsUI, "歌单时间轴"); err != nil {
+		t.Fatal(err)
+	}
+	if !loadSettingsFrom(path).PlaylistTimeline {
+		t.Fatal("enabling the timeline did not save the preference")
+	}
+	tt.Frame()
 	if err := tt.Click("在列表内搜索"); err != nil {
 		t.Fatal(err)
 	}
@@ -46,13 +63,13 @@ func TestPlaylistTimelineJump(t *testing.T) {
 	if _, last := a.trackList.Visible(); last >= row {
 		t.Fatalf("target row %d was already visible", row)
 	}
-	if err := tt.Click("跳到 2024 年 11 月加入的歌曲"); err != nil {
+	if err := tt.Click(november); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	first, last := a.trackList.Visible()
 	if a.shownTracks[target].ID != "42" || row < first || row > last {
-		t.Fatalf("target track %d, row %d, visible [%d, %d]", a.shownTracks[target].ID, row, first, last)
+		t.Fatalf("target track %s, row %d, visible [%d, %d]", a.shownTracks[target].ID, row, first, last)
 	}
 	if err := tt.Click("跳到 2024 年 12 月加入的歌曲"); err != nil {
 		t.Fatal(err)
@@ -61,6 +78,17 @@ func TestPlaylistTimelineJump(t *testing.T) {
 	if _, last := a.trackList.Visible(); last >= row {
 		t.Fatalf("jumping back left the November row %d in view", row)
 	}
+	settingsUI.Frame()
+	if err := clickSwitch(settingsUI, "歌单时间轴"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if loadSettingsFrom(path).PlaylistTimeline {
+		t.Fatal("disabling the timeline did not save the preference")
+	}
+	if _, ok := tt.Find(november); ok {
+		t.Fatal("disabling the timeline left the month visible")
+	}
 }
 
 // Custom playlist order can mix months; sorting uses membership dates and leaves unknown dates at the end.
@@ -68,6 +96,7 @@ func TestPlaylistTimelineDateOrder(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
 	a.settings.Motion = "off"
+	a.settings.PlaylistTimeline = true
 	a.route = route{page: pagePlaylist, ref: neteaseRef(42)}
 	jan := time.Date(2024, 1, 15, 12, 0, 0, 0, time.Local).UnixMilli()
 	feb := time.Date(2024, 2, 15, 12, 0, 0, 0, time.Local).UnixMilli()
@@ -97,5 +126,10 @@ func TestPlaylistTimelineDateOrder(t *testing.T) {
 	pl.TrackAddedAt[0] = mar + 1
 	if updated := a.listShown(pl.Tracks); updated[0].ID != "3" {
 		t.Fatalf("refreshed playlist starts with %s, want 3", updated[0].ID)
+	}
+	a.settings.PlaylistTimeline = false
+	tt.Frame()
+	if a.plView.sort != 0 || a.shownTracks[0].ID != pl.Tracks[0].ID {
+		t.Fatal("disabling the timeline left the playlist in date order")
 	}
 }
