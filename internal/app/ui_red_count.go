@@ -135,11 +135,7 @@ func (a *app) countedHeart(tr func() *music.Track, size float32, color func() st
 		}).Tooltip(liked)
 		ui.Show(notched, func() {
 			notchCount(func() string {
-				st := known()
-				if st.value.Description != "" {
-					return st.value.Description
-				}
-				return count(st.value.Count)
+				return badgeText(known().value)
 			}, size, func() style.Color {
 				if a.isLiked(tr()) {
 					return red()
@@ -164,6 +160,29 @@ func countSlot(size float32, counted bool) float32 {
 const countNotchX = 0.76
 
 func countFont(size float32) float32 { return max(9, size*0.44) }
+
+// badgeText is what a notch shows of a count: the source's own words for
+// it, such as 10w+, or the count in badgeCount's when it has none.
+func badgeText(v music.RedCount) string {
+	if v.Description != "" {
+		return v.Description
+	}
+	return badgeCount(v.Count)
+}
+
+// badgeCount is a count in the room a notch has: the number itself up to
+// 9999, then in 万 (w), to a tenth under 10w and whole from there, rounded
+// down: 1.5w, 10w, 12w, 125w, 2262w.
+func badgeCount(n int) string {
+	switch {
+	case n < 10000:
+		return fmt.Sprint(n)
+	case n < 100000:
+		tenths := n / 1000
+		return fmt.Sprintf("%d.%dw", tenths/10, tenths%10)
+	}
+	return fmt.Sprintf("%dw", n/10000)
+}
 
 // notchCount is a count set in the notch of an icon button of size, at
 // the left of the slot it is in.

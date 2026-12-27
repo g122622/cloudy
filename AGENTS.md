@@ -65,6 +65,13 @@ Decided 2026-11-28: issue → a small branch → a pull request → CI → the c
 - Between releases, a preview (`preview.yml`, by hand when the owner says so; it no longer goes out by itself each night) gives what main holds to the listeners who chose 预览版, so that the owner isn't the only one who tries it. Its notes leave out the supporters added to the thanks wall (`scripts/preview-notes.sh` skips them, and they alone make no preview): don't put them in by hand either. What acts on the account, deletes, or touches the updates is still tried by the owner before it merges.
 - Release what has been in previews for three to five days (RELEASING.md, "The two channels"). Only a crash, lost data or a broken update goes out at once.
 
+## Pull requests
+
+Decided 2026-12-27:
+
+- A pull request is written in 简体中文.
+- One that changes what the interface shows carries real screenshots of before and after, taken in a signed-out, empty state so that the listener's own data stays out of them. If what is to be shown truly needs the listener's data or a signed-in account, stop and ask the owner before taking them.
+
 ## The interface
 
 Read `docs/ui.md` before changing how anything looks or moves: colors, panes and glass, corners, type, controls and motion, each marked as a rule (decided or tested) or as practice. In short:

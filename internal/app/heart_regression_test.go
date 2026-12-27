@@ -264,3 +264,18 @@ func TestCommentFailureAcrossSources(t *testing.T) {
 		}
 	}
 }
+
+// A count in a notch fills the room there: the number itself under 万,
+// then in 万 rounded down, to a tenth under 10w and whole from there.
+func TestBadgeCount(t *testing.T) {
+	for n, want := range map[int]string{
+		0: "0", 999: "999", 1000: "1000", 9999: "9999",
+		10000: "1.0w", 15999: "1.5w", 99999: "9.9w",
+		100000: "10w", 129999: "12w", 999999: "99w",
+		1000000: "100w", 1250000: "125w", 22623284: "2262w",
+	} {
+		if got := badgeCount(n); got != want {
+			t.Errorf("badgeCount(%d) = %q, want %q", n, got, want)
+		}
+	}
+}

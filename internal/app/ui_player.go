@@ -499,6 +499,11 @@ const barNoModeWidth = 620
 // centered between sides of one width.
 const barCenteredMiddle = 400
 
+// barProgressMiddle is the least middle, controls over the progress, when
+// the sides take what they need: the two times (34), their gaps (10) and a
+// progress 48 long.
+const barProgressMiddle = 2*34 + 2*10 + 48
+
 // The bar of glass floats as a capsule, its corners concentric with those of
 // the cover it holds, in the room the bar along the foot takes: pages don't
 // change for it.
@@ -540,7 +545,7 @@ func (a *app) barRoomIn(ww float32, floats bool) (r barRoom) {
 	// share what is left, as up to 1.2.12: in 1.3.0 the song took a fixed
 	// share with the counts beside its heart, which squeezed the progress
 	// and pushed the controls off center. The counts sit in notches of the
-	// icons now, and a compact bar keeps them in the tooltips.
+	// icons now, and a compact bar keeps them too, in the same slots.
 	// The song side keeps its cover, a readable title (96), the heart and
 	// the comments. The queue always sits with the tools on the other side.
 	r.gap = 20
@@ -549,7 +554,7 @@ func (a *app) barRoomIn(ww float32, floats bool) (r barRoom) {
 		r.gap = 12
 		r.tools = 4*barToolButton + 3*barToolGap // translation, the queue, the speaker, the details
 	}
-	r.songMin = 48 + 12 + 96 + 2*(countSlot(16, !r.compact)+4)
+	r.songMin = 48 + 12 + 96 + 2*(countSlot(16, true)+4)
 	if a.inTogether() {
 		// The two of the room, before the tools (togetherAvatars).
 		r.tools += togetherAvatarsWidth(barToolIcon+2) + barToolGap
@@ -558,7 +563,7 @@ func (a *app) barRoomIn(ww float32, floats bool) (r barRoom) {
 	// middle a long progress; short of it, the sides keep only what they
 	// need and the middle takes the rest, off center but longest.
 	most := available - 2*r.gap - 2*max(r.songMin, r.tools)
-	r.middle = 160
+	r.middle = barProgressMiddle
 	if r.centered = most >= barCenteredMiddle; r.centered {
 		r.middle = min(600, max(available*0.45, barCenteredMiddle), most)
 	}
@@ -589,7 +594,7 @@ func (a *app) playerBarIn(liquid, floats bool) {
 	pl, win := a.pl, ui.Current().Size()
 	a.barScrub.lens = liquid && floats
 	room := ui.NewMemo(now(func() barRoom { return a.barRoomIn(win.Get().Width, floats) })).Get
-	counted := func() bool { return !room().compact }
+	counted := just(true)
 	// Glass shows anything through: what is on it keeps its contrast by
 	// being stronger than over the plain page.
 	muted, faint := pal.muted, pal.faint

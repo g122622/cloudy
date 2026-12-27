@@ -100,18 +100,19 @@ func TestPlayerBarKeepsReadableCredits(t *testing.T) {
 	}
 }
 
-// Resizing puts counts in tooltips without losing their values, and
-// widening restores the visible badges without another network reply.
+// The counts stay in their notches as the bar narrows: the heart's as
+// the source words it, the comments' in the room they have, and the full
+// values are in the tooltips still.
 func TestPlayerBarCompactCounts(t *testing.T) {
 	a := playerBarLayoutApp()
 	tt := playerBarTester(a, 1180)
-	if !tt.HasText("230000 人喜欢") || !tt.HasText("999+") {
+	if !tt.HasText("23w+") || !tt.HasText("9999") {
 		t.Fatalf("wide bar lost counts: %q", tt.Texts())
 	}
 	tt.Resize(880, 780)
 	tt.Frame()
-	if tt.HasText("230000 人喜欢") || tt.HasText("999+") {
-		t.Fatal("narrow bar still spends space on badges")
+	if !tt.HasText("23w+") || !tt.HasText("9999") {
+		t.Fatalf("narrow bar lost counts: %q", tt.Texts())
 	}
 	for _, tip := range []struct{ button, text string }{{"喜欢", "230000 人喜欢"}, {"评论", "9999 条评论"}} {
 		r := barElement(t, tt, tip.button)
@@ -124,8 +125,8 @@ func TestPlayerBarCompactCounts(t *testing.T) {
 	tt.MoveTo(ui.Point{X: 800, Y: 100})
 	tt.Resize(1180, 780)
 	tt.Frame()
-	if !tt.HasText("230000 人喜欢") || !tt.HasText("999+") {
-		t.Fatal("widening did not restore counts")
+	if !tt.HasText("23w+") || !tt.HasText("9999") {
+		t.Fatal("widening did not keep counts")
 	}
 }
 
@@ -250,7 +251,7 @@ func TestPlayerBarEvenSteps(t *testing.T) {
 				t.Fatalf("%d: %q still has its old size: %+v", width, name, r)
 			}
 		}
-		if !tt.HasText("999+") {
+		if !tt.HasText("9999") {
 			t.Fatalf("%d: roomy bar lost its comment count", width)
 		}
 	}

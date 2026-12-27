@@ -255,22 +255,6 @@ func (a *app) commentCountButton(tr func() *music.Track, size float32, color fun
 	})
 }
 
-// commentBadge is a count as NetEase's apps show one by a button: up to
-// 999+, then in 万 (w), up to 100w+.
-func commentBadge(n int) string {
-	switch {
-	case n < 1000:
-		return fmt.Sprint(n)
-	case n < 10000:
-		return "999+"
-	case n < 100000:
-		return fmt.Sprintf("%dw+", n/10000)
-	case n < 1000000:
-		return "10w+"
-	}
-	return "100w+"
-}
-
 // barCommentButton is commentCountButton in the player bar, by the heart:
 // a click brings the song's comments out over the page shown, as a row's
 // button does, and again puts them away; on Now Playing, they come out in
@@ -320,7 +304,7 @@ func (a *app) commentsButton(tr func() *music.Track, size float32, color func() 
 				}
 				return "评论"
 			})
-			ui.Show(notched, func() { notchCount(func() string { return commentBadge(total()) }, size, color) })
+			ui.Show(notched, func() { notchCount(func() string { return badgeCount(total()) }, size, color) })
 		})
 	})
 }
